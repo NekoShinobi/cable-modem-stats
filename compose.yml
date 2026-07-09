@@ -1,0 +1,31 @@
+services:
+  cable_modem_stats:
+    image: ${CABLE_MODEM_STATS_IMAGE:-ghcr.io/nekoshinobi/cable-modem-stats:latest}
+    container_name: ${CABLE_MODEM_STATS_CONTAINER:-cable_modem_stats}
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      ENABLE_DEBUG: ${ENABLE_DEBUG:-False}
+      DESTINATION: ${DESTINATION:-influxdb}
+      SLEEP_INTERVAL: ${SLEEP_INTERVAL:-120}
+      MODEM_IP: ${MODEM_IP:-192.168.100.1}
+      MODEM_VERIFY_SSL: ${MODEM_VERIFY_SSL:-False}
+      MODEM_USERNAME: ${MODEM_USERNAME:-admin}
+      MODEM_PASSWORD: ${MODEM_PASSWORD:-None}
+      MODEM_MODEL: ${MODEM_MODEL:-s33}
+      EXIT_ON_AUTH_ERROR: ${EXIT_ON_AUTH_ERROR:-True}
+      EXIT_ON_HTML_ERROR: ${EXIT_ON_HTML_ERROR:-True}
+      CLEAR_AUTH_TOKEN_ON_HTML_ERROR: ${CLEAR_AUTH_TOKEN_ON_HTML_ERROR:-True}
+      SLEEP_BEFORE_EXIT: ${SLEEP_BEFORE_EXIT:-True}
+      REQUEST_TIMEOUT: ${REQUEST_TIMEOUT:-30}
+      MODEM_SSL: ${MODEM_SSL:-False}
+      MODEM_AUTH_REQUIRED: ${MODEM_AUTH_REQUIRED:-False}
+      MODEM_NEW_AUTH: ${MODEM_NEW_AUTH:-False}
+      INFLUX_URL: ${INFLUX_URL:-http://localhost:8086}
+      INFLUX_BUCKET: ${INFLUX_BUCKET:-cable_modem_stats}
+      INFLUX_ORG: ${INFLUX_ORG:-None}
+      INFLUX_TOKEN: ${INFLUX_TOKEN:-None}
+      INFLUX_VERIFY_SSL: ${INFLUX_VERIFY_SSL:-True}
+      PROMETHEUS_ENABLED: ${PROMETHEUS_ENABLED:-True}
+      PROMETHEUS_BIND: ${PROMETHEUS_BIND:-0.0.0.0}
+      PROMETHEUS_PORT: ${PROMETHEUS_PORT:-9090}

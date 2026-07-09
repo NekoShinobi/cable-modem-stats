@@ -1,0 +1,10 @@
+# Local configuration
+.env
+
+# Rust build output
+target/
+
+# Editor and OS files
+.DS_Store
+*.swp
+*.swo
