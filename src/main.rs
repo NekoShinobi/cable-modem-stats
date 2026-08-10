@@ -92,7 +92,20 @@ fn main() -> Result<()> {
             }
         };
 
-        let stats = modem.parse_data(&data)?;
+        let stats = match modem.parse_data(&data) {
+            Ok(stats) => stats,
+            Err(err) => {
+                error!(
+                    "Failed to parse modem data, retrying after the {}s polling backoff: {err}",
+                    config.sleep_interval
+                );
+                if config.clear_auth_token_on_html_error {
+                    info!("clear_auth_token_on_html_error is true, clearing credential token.");
+                    credential = None;
+                }
+                continue;
+            }
+        };
         if stats.downstream.is_empty() && stats.upstream.is_empty() {
             error!("Failed to get any stats, giving up until next interval");
             continue;

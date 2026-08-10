@@ -1,6 +1,20 @@
-target
-.git
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Version-control metadata
+.git/
 .gitignore
+
+# Local build output
+target/
+
+# Files not needed by the build context
 Dockerfile
 README.md
-.env
+
+# Editor and OS files
+.DS_Store
+*.swp
+*.swo
