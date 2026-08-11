@@ -1,13 +1,41 @@
+# Development stack — `just up-dev`.
+#
+# This is the parity path, not the daily loop: `just dev` runs bacon on the host,
+# which is faster and needs none of the ownership or volume plumbing below. Keep
+# this working for onboarding a fresh machine and for reproducing
+# container-specific behaviour.
+#
+# Previously this file rebuilt the *production* Dockerfile with development
+# environment defaults — a `FROM scratch` image with no shell and no cargo, so
+# every code change cost a full image rebuild and nothing could hot-reload.
+#
+# DEV_UID/DEV_GID default to 1000 but the justfile exports the real host values,
+# so anything written into the bind mount stays owned by you.
 services:
   cable_modem_stats:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.dev
+      args:
+        DEV_UID: ${DEV_UID:-1000}
+        DEV_GID: ${DEV_GID:-1000}
     image: cable-modem-stats:dev
     container_name: cable_modem_stats_dev
     restart: unless-stopped
+    # The modem lives on the LAN at MODEM_IP, and Prometheus binds a host port.
     network_mode: host
+    volumes:
+      - .:/app
+      # Container-generated and never read from the host. A separate target
+      # directory also keeps this build from fighting the host's cargo lock.
+      - cargo-cache:/usr/local/cargo/registry
+      - target-cache:/app/target
+    # bacon rebuilds and restarts the poller when a source file changes.
+    command: bacon --headless run
     environment:
+      # Named volumes arrive root-owned; the entrypoint chowns these before
+      # dropping to DEV_UID, or the first build fails writing /app/target.
+      DEV_CHOWN_PATHS: /app/target /usr/local/cargo/registry /usr/local/cargo/git
       ENABLE_DEBUG: ${ENABLE_DEBUG:-False}
       DESTINATION: ${DESTINATION:-influxdb}
       SLEEP_INTERVAL: ${SLEEP_INTERVAL:-120}
@@ -32,3 +60,7 @@ services:
       PROMETHEUS_ENABLED: ${PROMETHEUS_ENABLED:-True}
       PROMETHEUS_BIND: ${PROMETHEUS_BIND:-0.0.0.0}
       PROMETHEUS_PORT: ${PROMETHEUS_PORT:-9090}
+
+volumes:
+  cargo-cache:
+  target-cache:

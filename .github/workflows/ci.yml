@@ -1,10 +1,12 @@
 name: CI
 
+# The default branch is `latest`, not `main`. This previously listed `main`
+# only, so the workflow never ran on any push or pull request.
 on:
   push:
-    branches: [main]
+    branches: [latest]
   pull_request:
-    branches: [main]
+    branches: [latest]
 
 jobs:
   rust:
@@ -18,11 +20,11 @@ jobs:
         with:
           components: rustfmt, clippy
 
-      - name: Check formatting
-        run: cargo fmt --all -- --check
+      - name: Install just
+        uses: extractions/setup-just@v3
 
-      - name: Run clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
-
-      - name: Run tests
-        run: cargo test --all-targets --all-features
+      # One definition of the gate. Previously these were three inline steps
+      # restating the bodies of fmt-check, lint and test, free to drift from
+      # the recipes developers actually run.
+      - name: Run the full gate
+        run: just ci

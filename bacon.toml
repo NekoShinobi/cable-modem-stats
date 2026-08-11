@@ -1,0 +1,39 @@
+# Bacon drives the development loop (`just dev`).
+# https://dystroy.org/bacon/
+#
+# This daemon persists nothing locally — it polls the modem and writes to
+# InfluxDB or exposes Prometheus metrics — so there is no state directory for a
+# restart loop to trip over.
+
+default_job = "run"
+
+[jobs.check]
+command = ["cargo", "check", "--all-targets", "--color", "always"]
+need_stdout = false
+
+[jobs.clippy]
+command = [
+    "cargo", "clippy", "--all-targets", "--all-features",
+    "--color", "always", "--", "-D", "warnings",
+]
+need_stdout = false
+
+[jobs.test]
+command = ["cargo", "test", "--all-targets", "--all-features", "--color", "always"]
+need_stdout = true
+
+# Rebuild and restart the poller on every source change. `background = false`
+# keeps its stdout streaming, and `kill_then_restart` makes the old process
+# release the Prometheus port before the new one binds it.
+[jobs.run]
+command = ["cargo", "run", "--color", "always"]
+need_stdout = true
+allow_warnings = true
+background = false
+on_change_strategy = "kill_then_restart"
+
+[keybindings]
+c = "job:check"
+l = "job:clippy"
+r = "job:run"
+t = "job:test"
