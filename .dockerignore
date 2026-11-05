@@ -18,3 +18,7 @@ README.md
 .DS_Store
 *.swp
 *.swo
+
+# Compose files are dev/deploy config, not build inputs.
+compose.yml
+compose.dev.yml
