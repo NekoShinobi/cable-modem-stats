@@ -99,18 +99,13 @@ deps-outdated:
 deps-update:
     #!/usr/bin/env bash
     set -euo pipefail
-    days="{{ DEPS_MIN_AGE_DAYS }}"
-
-    # -Zmin-publish-age is nightly-only, but this crate builds on stable and CI
-    # pins stable — so nightly is requested for this one command rather than
-    # pinned project-wide in a rust-toolchain.toml.
-    if ! cargo +nightly -Z help 2>&1 | grep -q 'min-publish-age'; then
-      echo "error: nightly cargo has no -Zmin-publish-age, so the ${days}-day cooldown cannot be enforced." >&2
-      echo "Install it with: rustup toolchain install nightly" >&2
+    # Older Cargo versions can silently ignore the cooldown setting.
+    IFS=. read -r major minor _ <<< "$(cargo --version | cut -d' ' -f2)"
+    if (( major == 1 && minor < 100 )); then
+      echo "Cargo 1.100 or newer is required to enforce the dependency cooldown." >&2
       exit 1
     fi
-
-    cargo +nightly update -Z min-publish-age --config "registry.global-min-publish-age = \"${days} days\""
+    cargo update --config 'registry.global-min-publish-age = "{{ DEPS_MIN_AGE_DAYS }} days"'
 
 # Scan dependencies for known vulnerabilities.
 [group('deps')]
