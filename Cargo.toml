@@ -5,13 +5,13 @@ edition = "2024"
 
 [dependencies]
 anyhow = "1.0"
-base64 = "0.22"
+base64 = "0.23"
 env_logger = "0.11"
-hmac = "0.12"
+hmac = "0.13"
 log = "0.4"
-md-5 = "0.10"
-reqwest = { version = "0.12", default-features = false, features = ["blocking", "cookies", "json", "rustls-tls"] }
-scraper = "0.24"
+md-5 = "0.11"
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "cookies", "form", "json", "query", "rustls"] }
+scraper = "0.29"
 serde_json = "1.0"
 
 [profile.release]

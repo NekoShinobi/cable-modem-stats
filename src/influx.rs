@@ -17,7 +17,7 @@ pub fn write_stats(stats: &Stats, config: &Config) -> Result<()> {
     let url = format!("{}/api/v2/write", config.influx_url.trim_end_matches('/'));
     Client::builder()
         .timeout(std::time::Duration::from_secs(config.request_timeout))
-        .danger_accept_invalid_certs(!config.influx_verify_ssl)
+        .tls_danger_accept_invalid_certs(!config.influx_verify_ssl)
         .build()?
         .post(url)
         .query(&[
