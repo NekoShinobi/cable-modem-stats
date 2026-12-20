@@ -175,7 +175,7 @@ fn status_url(config: &Config) -> String {
 fn client(config: &Config) -> Result<Client> {
     Ok(Client::builder()
         .timeout(std::time::Duration::from_secs(config.request_timeout))
-        .danger_accept_invalid_certs(!config.modem_verify_ssl)
+        .tls_danger_accept_invalid_certs(!config.modem_verify_ssl)
         .build()?)
 }
 

@@ -1,7 +1,7 @@
 # Development image (`just up-dev`).
 #
 # Deliberately not the production Dockerfile: that one cross-compiles to
-# x86_64-unknown-linux-musl and ships a `FROM scratch` image with nothing but
+# x86_64-unknown-linux-musl and ships a `FROM scratch` image with a CA bundle and
 # the binary — no shell, no cargo, no way to rebuild on a file change. Only the
 # toolchain lives here; the sources arrive through a bind mount and `target/`
 # plus the cargo registry are named volumes, so a rebuild in the container never
@@ -19,10 +19,10 @@ ENV DEV_GID=${DEV_GID}
 
 WORKDIR /app
 
-# reqwest uses rustls-tls, so there is no OpenSSL to link against.
+# The rustls AWS-LC provider can require CMake for native builds.
 # gosu drops from root to the host user in the entrypoint.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates gosu \
+    ca-certificates cmake gosu \
     && rm -rf /var/lib/apt/lists/*
 
 RUN cargo install --locked bacon

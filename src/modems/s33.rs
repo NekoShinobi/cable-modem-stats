@@ -1,7 +1,7 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result, anyhow, bail};
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use log::info;
 use md5::Md5;
 use reqwest::blocking::Client;
@@ -190,7 +190,7 @@ pub fn parse_json(json: &Value) -> Result<Stats> {
 fn client(config: &Config) -> Result<Client> {
     Ok(Client::builder()
         .timeout(std::time::Duration::from_secs(config.request_timeout))
-        .danger_accept_invalid_certs(!config.modem_verify_ssl)
+        .tls_danger_accept_invalid_certs(!config.modem_verify_ssl)
         .build()?)
 }
 
@@ -208,7 +208,12 @@ fn hnap_headers(private_key: Option<&str>, soap_action: &str) -> Result<HeaderMa
 pub fn arris_hmac(key: &[u8], msg: &[u8]) -> Result<String> {
     let mut mac = HmacMd5::new_from_slice(key)?;
     mac.update(msg);
-    Ok(format!("{:X}", mac.finalize().into_bytes()))
+    use std::fmt::Write;
+    let mut hex = String::with_capacity(32);
+    for byte in mac.finalize().into_bytes() {
+        write!(hex, "{byte:02X}")?;
+    }
+    Ok(hex)
 }
 
 pub fn hnap_auth_header(private_key: Option<&str>, soap_action: &str) -> Result<String> {
